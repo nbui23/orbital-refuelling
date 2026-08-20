@@ -22,7 +22,7 @@ env/
 .streamlit/secrets.toml
 outputs/
 
-# RefuelGuard-LM generated artifacts
+# Orbital Refuelling LM generated artifacts
 llm/data/train.jsonl
 llm/data/val.jsonl
 llm/data/test.jsonl

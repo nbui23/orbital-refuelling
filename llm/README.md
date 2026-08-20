@@ -1,6 +1,6 @@
-# RefuelGuard-LM
+# Orbital Refuelling LM
 
-RefuelGuard-LM is an optional research extension for Orbital Refueling Simulator. It fine-tunes a small open-source language model to explain synthetic spacecraft refueling telemetry anomalies.
+Orbital Refuelling LM is an optional research extension for Orbital Refuelling. It fine-tunes a small open-source language model to explain synthetic spacecraft refuelling telemetry anomalies.
 
 The LLM does not replace deterministic rules or the phase-aware ML anomaly detector. It consumes their outputs: scenario summaries, rule alerts, ML anomaly scores, and attribution signals.
 
@@ -40,7 +40,7 @@ python3 llm/training/train_lora.py \
 Default output:
 
 ```text
-llm/training/outputs/refuelguard-lm-lora
+llm/training/outputs/orbital-refuelling-lm-lora
 ```
 
 For Colab or Kaggle, add `--use-4bit` if CUDA and bitsandbytes are available.
@@ -50,7 +50,7 @@ For Colab or Kaggle, add `--use-4bit` if CUDA and bitsandbytes are available.
 ```bash
 python3 llm/evals/evaluate_base_vs_finetuned.py \
   --test-file llm/data/test.jsonl \
-  --adapter-path llm/training/outputs/refuelguard-lm-lora \
+  --adapter-path llm/training/outputs/orbital-refuelling-lm-lora \
   --limit 20
 ```
 
@@ -66,12 +66,12 @@ pip install -r llm/training/requirements.txt
 streamlit run app.py
 ```
 
-Select `Fine-tuned LLM explanation` or `Side-by-side comparison` in the sidebar. The app builds a structured payload from simulator outputs and sends only grounded fields into the prompt. If the adapter at `llm/training/outputs/refuelguard-lm-lora` or the cached base model cannot load locally, the UI falls back to deterministic explanation text.
+Select `Fine-tuned LLM explanation` or `Side-by-side comparison` in the sidebar. The app builds a structured payload from simulator outputs and sends only grounded fields into the prompt. If the adapter at `llm/training/outputs/orbital-refuelling-lm-lora` or the cached base model cannot load locally, the UI falls back to deterministic explanation text.
 
 On Streamlit Community Cloud, local LLM loading is disabled by default to avoid memory/resource-limit failures. The dashboard remains usable with deterministic explanations. On a larger host with local model assets, opt in with:
 
 ```bash
-REFUELGUARD_ENABLE_LOCAL_LLM=1 streamlit run app.py
+ORBITAL_REFUELLING_ENABLE_LOCAL_LLM=1 streamlit run app.py
 ```
 
 ## Safety Scope

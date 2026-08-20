@@ -1,8 +1,8 @@
-# RefuelGuard-LM Model Card
+# Orbital Refuelling LM Model Card
 
 ## Model Name
 
-RefuelGuard-LM LoRA adapter.
+Orbital Refuelling LM LoRA adapter.
 
 ## Base Model
 
@@ -12,7 +12,7 @@ Other small open-source bases may be tested, including Qwen2.5-1.5B-Instruct, Ti
 
 ## Intended Use
 
-Generate concise explanations of synthetic orbital refueling anomaly summaries produced by Orbital Refueling Simulator. Inputs should include mission phase, simulator scenario, signal trends, deterministic rule alerts, advisory ML score, and top attribution signals.
+Generate concise explanations of synthetic orbital refuelling anomaly summaries produced by Orbital Refuelling. Inputs should include mission phase, simulator scenario, signal trends, deterministic rule alerts, advisory ML score, and top attribution signals.
 
 ## Out-of-Scope Use
 
@@ -24,7 +24,7 @@ Generate concise explanations of synthetic orbital refueling anomaly summaries p
 
 ## Training Data
 
-Synthetic instruction rows generated from Orbital Refueling Simulator using:
+Synthetic instruction rows generated from Orbital Refuelling using:
 
 - `generate_telemetry`
 - `evaluate_rules`

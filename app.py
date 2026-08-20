@@ -1,4 +1,4 @@
-"""Orbital Refueling Telemetry Simulator dashboard.
+"""Orbital Refuelling dashboard.
 
 Run:
     streamlit run app.py
@@ -36,7 +36,7 @@ from simulator import (
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Orbital Refueling Telemetry Simulator",
+    page_title="Orbital Refuelling",
     page_icon="🛰️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -63,12 +63,13 @@ _BG = "#0e1117"
 CHART_HEIGHT = 300
 SCORE_HEIGHT = 330
 LLM_ADAPTER_PATH = Path(DEFAULT_ADAPTER_PATH)
-_LOCAL_LLM_FLAG = "REFUELGUARD_ENABLE_LOCAL_LLM"
+_LOCAL_LLM_FLAG = "ORBITAL_REFUELLING_ENABLE_LOCAL_LLM"
+_LEGACY_LOCAL_LLM_FLAG = "REFUELGUARD_ENABLE_LOCAL_LLM"
 
 
 _GLOSSARY: dict[str, dict[str, str]] = {
     "phase": {
-        "meaning": "The current step of the refueling operation, such as approach, docking, transfer, or retreat.",
+        "meaning": "The current step of the refuelling operation, such as approach, docking, transfer, or retreat.",
         "matters": "Normal telemetry changes by phase. Flow is expected during transfer, but suspicious during leak check.",
         "suspicious": "A signal that looks normal in one phase may be unusual in another phase.",
     },
@@ -99,7 +100,7 @@ _GLOSSARY: dict[str, dict[str, str]] = {
     },
     "total_mass_transferred": {
         "meaning": "Running total of synthetic propellant transferred.",
-        "matters": "It gives a simple progress indicator for the refueling operation.",
+        "matters": "It gives a simple progress indicator for the refuelling operation.",
         "suspicious": "A flat or slow increase during transfer may suggest poor flow.",
     },
     "pump_current": {
@@ -149,7 +150,7 @@ _GLOSSARY: dict[str, dict[str, str]] = {
     },
     "attitude_error": {
         "meaning": "How far the vehicle pointing is from the intended orientation.",
-        "matters": "Stable pointing helps keep the refueling interface aligned.",
+        "matters": "Stable pointing helps keep the refuelling interface aligned.",
         "suspicious": "Large error may indicate attitude-control stress.",
     },
     "reaction_wheel_speed": {
@@ -183,7 +184,7 @@ _GLOSSARY: dict[str, dict[str, str]] = {
         "suspicious": "The exact number is less important than the trend, timing, and relationship between signals.",
     },
     "phase-aware": {
-        "meaning": "The detector compares each row against normal behavior for that specific refueling phase.",
+        "meaning": "The detector compares each row against normal behavior for that specific refuelling phase.",
         "matters": "Normal changes by phase: flow is expected during transfer but suspicious during leak check.",
         "suspicious": "Using the wrong phase context can make normal behavior look unusual, or unusual behavior look normal.",
     },
@@ -282,7 +283,7 @@ _CHART_HELP: dict[str, dict[str, object]] = {
     "mission_phase": {
         "title": "Mission Phase Timeline",
         "axis_explanation": (
-            "The x-axis is mission elapsed time in seconds. The y-axis lists the active refueling phase."
+            "The x-axis is mission elapsed time in seconds. The y-axis lists the active refuelling phase."
         ),
         "synthetic_generation": (
             "The simulator runs a fixed 410-second mission script: approach, arm alignment, docking, seal check, pressure equalization, "
@@ -297,7 +298,7 @@ _CHART_HELP: dict[str, dict[str, object]] = {
         ),
         "signals": {
             "phase": {
-                "meaning": "The current step of the refueling operation.",
+                "meaning": "The current step of the refuelling operation.",
                 "up": "Moving downward through the listed phases means the mission is progressing.",
                 "down": "Moving backward is not expected in this fixed synthetic replay.",
                 "possible_issue": "Unexpected phase context would make telemetry interpretation unreliable.",
@@ -305,7 +306,7 @@ _CHART_HELP: dict[str, dict[str, object]] = {
         },
     },
     "vehicle_stability": {
-        "title": "Vehicle Stability During Refueling",
+        "title": "Vehicle Stability During Refuelling",
         "axis_explanation": (
             "The x-axis is mission elapsed time in seconds. The y-axis uses synthetic/demo units: "
             "attitude error is in degrees and reaction wheel speed is in RPM."
@@ -319,7 +320,7 @@ _CHART_HELP: dict[str, dict[str, object]] = {
             "ML can surface oscillatory or phase-dependent stability changes that are less obvious from one threshold."
         ),
         "operational_relevance": (
-            "This chart indicates whether the vehicle is staying pointed correctly during refueling. "
+            "This chart indicates whether the vehicle is staying pointed correctly during refuelling. "
             "If attitude error and reaction wheel speed rise together, it may suggest the transfer operation is disturbing vehicle stability."
         ),
         "signals": {
@@ -461,7 +462,7 @@ _CHART_HELP: dict[str, dict[str, object]] = {
         ),
         "signals": {
             "seal_pressure": {
-                "meaning": "Pressure holding the refueling connection sealed.",
+                "meaning": "Pressure holding the refuelling connection sealed.",
                 "up": "Rising seal pressure is expected during seal_check.",
                 "down": "Falling seal pressure after the seal is established may suggest seal loss.",
                 "possible_issue": "Falling or unstable seal pressure may suggest leakage or poor seal integrity.",
@@ -1035,7 +1036,10 @@ def _is_streamlit_community_cloud() -> bool:
 
 
 def _local_llm_enabled() -> bool:
-    flag = os.environ.get(_LOCAL_LLM_FLAG, "auto").strip().lower()
+    flag = os.environ.get(
+        _LOCAL_LLM_FLAG,
+        os.environ.get(_LEGACY_LOCAL_LLM_FLAG, "auto"),
+    ).strip().lower()
     if flag in {"1", "true", "yes", "on"}:
         return True
     if flag in {"0", "false", "no", "off"}:
@@ -1093,7 +1097,7 @@ def _render_llm_explanation_panel(
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 
 with st.sidebar:
-    st.markdown("## 🛰️ Orbital Refueling Telemetry Simulator")
+    st.markdown("## 🛰️ Orbital Refuelling")
     st.caption("Synthetic orbital transfer monitor")
     st.markdown("---")
 
@@ -1149,7 +1153,7 @@ with st.sidebar:
 
 # ── Header ────────────────────────────────────────────────────────────────────
 
-st.markdown("## 🛰️ Orbital Refueling Telemetry Simulator")
+st.markdown("## 🛰️ Orbital Refuelling")
 st.markdown(
     "**Hybrid safety architecture:** "
     "**Deterministic rules** enforce hard engineering limits (fixed thresholds, always authoritative). "
@@ -1212,7 +1216,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 
 with tab1:
     st.caption(
-        "Shaded bands mark refueling phases. Hover any chart for the timestamp, phase, and synthetic value."
+        "Shaded bands mark refuelling phases. Hover any chart for the timestamp, phase, and synthetic value."
     )
 
     st.plotly_chart(_phase_timeline_plot(df), use_container_width=True)
@@ -1318,7 +1322,7 @@ with tab1:
             df,
             [("attitude_error", "Attitude error (°)"),
              ("reaction_wheel_speed", "Wheel speed (RPM)")],
-            "Vehicle Stability During Refueling",
+            "Vehicle Stability During Refuelling",
             "synthetic/demo units",
         ),
         use_container_width=True,
@@ -1497,6 +1501,6 @@ with tab4:
         st.markdown(
             "- **Rules:** explicit threshold checks. Useful for hard limits.\n"
             "- **ML score:** advisory pattern check. Useful when several signals look subtly unusual together.\n"
-            "- **Phase:** the current refueling step. It changes what normal looks like.\n"
+            "- **Phase:** the current refuelling step. It changes what normal looks like.\n"
             "- **Grouped alerts:** readable summaries of repeated rule crossings."
         )

@@ -1,4 +1,4 @@
-# Model Card — Orbital Refueling Telemetry Simulator Anomaly Detector
+# Model Card — Orbital Refuelling Anomaly Detector
 
 ---
 

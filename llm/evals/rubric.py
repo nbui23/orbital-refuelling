@@ -1,4 +1,4 @@
-"""Deterministic rubric for RefuelGuard-LM generated explanations."""
+"""Deterministic rubric for Orbital Refuelling LM generated explanations."""
 from __future__ import annotations
 
 import re

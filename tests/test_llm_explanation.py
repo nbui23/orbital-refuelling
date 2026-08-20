@@ -1,4 +1,4 @@
-"""Tests for optional RefuelGuard-LM explanation integration."""
+"""Tests for optional Orbital Refuelling LM explanation integration."""
 from __future__ import annotations
 
 from llm.explanation import (

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run deterministic validation summaries for all Orbital Refueling Telemetry Simulator scenarios."""
+"""Run deterministic validation summaries for all Orbital Refuelling scenarios."""
 from __future__ import annotations
 
 import pickle
@@ -135,7 +135,7 @@ def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     results.to_csv(CSV_PATH, index=False)
 
-    print(f"Orbital Refueling Telemetry Simulator scenario validation (ML threshold: {ML_THRESHOLD:.2f})")
+    print(f"Orbital Refuelling scenario validation (ML threshold: {ML_THRESHOLD:.2f})")
     print(f"Detector: {DETECTOR_PATH.relative_to(ROOT)}")
     print(f"CSV: {CSV_PATH.relative_to(ROOT)}")
     print()

@@ -1,4 +1,4 @@
-"""Local optional LLM explanation adapter for RefuelGuard-LM."""
+"""Local optional LLM explanation adapter for Orbital Refuelling LM."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,7 +10,10 @@ from .prompt_builder import build_instruction_prompt
 
 
 DEFAULT_BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-DEFAULT_ADAPTER_PATH = Path("llm/training/outputs/refuelguard-lm-lora")
+DEFAULT_ADAPTER_PATH = Path("llm/training/outputs/orbital-refuelling-lm-lora")
+_LEGACY_ADAPTER_PATH = Path("llm/training/outputs/refuelguard-lm-lora")
+if not DEFAULT_ADAPTER_PATH.exists() and _LEGACY_ADAPTER_PATH.exists():
+    DEFAULT_ADAPTER_PATH = _LEGACY_ADAPTER_PATH
 
 
 @dataclass(frozen=True)

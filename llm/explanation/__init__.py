@@ -1,4 +1,4 @@
-"""Optional explanation helpers for RefuelGuard-LM integration."""
+"""Optional explanation helpers for Orbital Refuelling LM integration."""
 
 from .deterministic_explainer import build_deterministic_explanation
 from .modes import (

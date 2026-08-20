@@ -1,4 +1,4 @@
-"""Compare base model and optional RefuelGuard-LM LoRA adapter on test JSONL."""
+"""Compare base model and optional Orbital Refuelling LM LoRA adapter on test JSONL."""
 from __future__ import annotations
 
 import argparse
@@ -23,7 +23,7 @@ except ImportError:  # pragma: no cover - optional UI helper
 def format_prompt(instruction: str, user_input: str) -> str:
     return (
         "<|system|>\n"
-        "You explain synthetic spacecraft refueling telemetry anomalies. "
+        "You explain synthetic spacecraft refuelling telemetry anomalies. "
         "Do not replace deterministic rules or ML detectors.\n"
         "<|user|>\n"
         f"{instruction}\n\n{user_input}\n"
@@ -139,7 +139,7 @@ def print_summary(results: list[dict]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Evaluate RefuelGuard-LM outputs with deterministic rubric.")
+    parser = argparse.ArgumentParser(description="Evaluate Orbital Refuelling LM outputs with deterministic rubric.")
     parser.add_argument("--base-model", default="Qwen/Qwen2.5-0.5B-Instruct")
     parser.add_argument("--test-file", type=Path, default=ROOT / "llm" / "data" / "test.jsonl")
     parser.add_argument("--adapter-path", type=Path, default=None)

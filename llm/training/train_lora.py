@@ -1,4 +1,4 @@
-"""LoRA fine-tuning entry point for RefuelGuard-LM.
+"""LoRA fine-tuning entry point for Orbital Refuelling LM.
 
 Designed for local CPU smoke tests and free GPU notebooks. For larger runs,
 use a Colab/Kaggle T4 and keep the default Qwen2.5-0.5B model.
@@ -22,13 +22,13 @@ from transformers import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUTPUT = ROOT / "llm" / "training" / "outputs" / "refuelguard-lm-lora"
+DEFAULT_OUTPUT = ROOT / "llm" / "training" / "outputs" / "orbital-refuelling-lm-lora"
 
 
 def format_prompt(instruction: str, user_input: str) -> str:
     return (
         "<|system|>\n"
-        "You explain synthetic spacecraft refueling telemetry anomalies. "
+        "You explain synthetic spacecraft refuelling telemetry anomalies. "
         "Do not replace deterministic rules or ML detectors.\n"
         "<|user|>\n"
         f"{instruction}\n\n{user_input}\n"

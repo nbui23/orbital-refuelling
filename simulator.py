@@ -1,6 +1,6 @@
 """
 simulator.py
-Synthetic telemetry generator for autonomous orbital refueling operations.
+Synthetic telemetry generator for autonomous orbital refuelling operations.
 All values are physically plausible but not based on real spacecraft data.
 This is an educational prototype demonstrating AI/ML thinking for spacecraft autonomy.
 """
@@ -305,7 +305,7 @@ def _inject_anomaly(
 
 def generate_telemetry(scenario: str = "nominal", seed: int = 42) -> pd.DataFrame:
     """
-    Generate a complete synthetic refueling telemetry sequence.
+    Generate a complete synthetic refuelling telemetry sequence.
 
     Parameters
     ----------

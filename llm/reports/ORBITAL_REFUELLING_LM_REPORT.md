@@ -1,8 +1,8 @@
-# RefuelGuard-LM Research Report
+# Orbital Refuelling LM Research Report
 
 ## Abstract
 
-RefuelGuard-LM fine-tunes a small open-source instruction model to explain synthetic orbital refueling telemetry anomalies. The model is trained on summaries generated from Orbital Refueling Simulator, including rule alerts, phase-aware ML anomaly scores, and feature attribution.
+Orbital Refuelling LM fine-tunes a small open-source instruction model to explain synthetic orbital refuelling telemetry anomalies. The model is trained on summaries generated from Orbital Refuelling, including rule alerts, phase-aware ML anomaly scores, and feature attribution.
 
 ## Motivation
 
@@ -10,7 +10,7 @@ Hybrid monitoring systems can detect hard-limit violations with rules and subtle
 
 ## System Overview
 
-Orbital Refueling Simulator generates synthetic mission telemetry across approach, docking, transfer, leak check, disconnect, and retreat phases. Existing modules provide deterministic rule alerts, phase-aware `IsolationForest` anomaly scores, and perturbation-based top contributors. RefuelGuard-LM consumes those outputs and generates explanations.
+Orbital Refuelling generates synthetic mission telemetry across approach, docking, transfer, leak check, disconnect, and retreat phases. Existing modules provide deterministic rule alerts, phase-aware `IsolationForest` anomaly scores, and perturbation-based top contributors. Orbital Refuelling LM consumes those outputs and generates explanations.
 
 ## Dataset Generation
 
@@ -37,14 +37,14 @@ Evaluation compares base model outputs against optional fine-tuned adapter outpu
 | Model | N | Mean total score | Anomaly family | Signals | No unsupported diagnosis | Rules vs ML | Uncertainty |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Qwen2.5-0.5B-Instruct base | 100 | 3.69 / 5 | 0.86 | 0.87 | 1.00 | 0.00 | 0.96 |
-| RefuelGuard-LM LoRA | 100 | 4.86 / 5 | 1.00 | 0.92 | 1.00 | 0.94 | 1.00 |
+| Orbital Refuelling LM LoRA | 100 | 4.86 / 5 | 1.00 | 0.92 | 1.00 | 0.94 | 1.00 |
 
 Task-level mean scores:
 
 | Model | Explanation | Classification | Attribution | Rule vs ML | Safety uncertainty |
 |---|---:|---:|---:|---:|---:|
 | Base | 3.70 | 3.65 | 3.65 | 3.70 | 3.75 |
-| RefuelGuard-LM LoRA | 5.00 | 5.00 | 4.90 | 4.60 | 4.80 |
+| Orbital Refuelling LM LoRA | 5.00 | 5.00 | 4.90 | 4.60 | 4.80 |
 
 ## Error Analysis
 

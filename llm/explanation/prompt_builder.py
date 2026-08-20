@@ -1,11 +1,11 @@
-"""Prompt builder for RefuelGuard-LM explanations."""
+"""Prompt builder for Orbital Refuelling LM explanations."""
 from __future__ import annotations
 
 from .payload import ExplanationPayload
 
 
 INSTRUCTION = (
-    "Explain the likely spacecraft refueling anomaly from the structured telemetry summary. "
+    "Explain the likely spacecraft refuelling anomaly from the structured telemetry summary. "
     "Use only the provided fields. Distinguish deterministic rule alerts from advisory ML "
     "anomaly scores. Include uncertainty and avoid unsupported claims. State that the "
     "explanation is based on synthetic telemetry and is not flight-certified. Keep the "

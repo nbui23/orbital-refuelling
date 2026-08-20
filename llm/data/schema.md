@@ -1,6 +1,6 @@
-# RefuelGuard-LM Instruction Dataset Schema
+# Orbital Refuelling LM Instruction Dataset Schema
 
-Rows are JSONL objects derived from Orbital Refueling Simulator synthetic runs.
+Rows are JSONL objects derived from Orbital Refuelling synthetic runs.
 
 ## Fields
 
@@ -38,9 +38,9 @@ Rows are JSONL objects derived from Orbital Refueling Simulator synthetic runs.
 ```json
 {
   "task_type": "explanation",
-  "instruction": "Explain the likely spacecraft refueling anomaly from the telemetry summary.",
+  "instruction": "Explain the likely spacecraft refuelling anomaly from the telemetry summary.",
   "input": "Phase: main_transfer\nScenario: partial_blockage\nSignals: flow_rate decreased, line_pressure increased, pump_current increased\nRule alerts: warning\nRule IDs: LINE_PRESSURE_WARNING, PUMP_OVERCURRENT_WARNING\nML anomaly score: 0.82\nTop contributors: line_pressure, flow_rate, pump_current",
-  "output": "This pattern is most consistent with partial_blockage during the refueling sequence. Flow_rate decreased, line_pressure increased, pump_current increased match the simulator behavior: transfer line partially blocked. Flow reduced; upstream pressure elevated; pump works harder. The rule alert level is warning, and the ML score of 0.82 adds advisory evidence of abnormal multivariate behavior. This explanation is based on synthetic telemetry, rule alerts, and advisory ML scores; it is not flight-certified."
+  "output": "This pattern is most consistent with partial_blockage during the refuelling sequence. Flow_rate decreased, line_pressure increased, pump_current increased match the simulator behavior: transfer line partially blocked. Flow reduced; upstream pressure elevated; pump works harder. The rule alert level is warning, and the ML score of 0.82 adds advisory evidence of abnormal multivariate behavior. This explanation is based on synthetic telemetry, rule alerts, and advisory ML scores; it is not flight-certified."
 }
 ```
 

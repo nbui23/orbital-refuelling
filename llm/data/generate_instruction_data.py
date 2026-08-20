@@ -1,6 +1,6 @@
-"""Generate instruction data for RefuelGuard-LM.
+"""Generate instruction data for Orbital Refuelling LM.
 
-Rows are derived from the Orbital Refueling Simulator's synthetic telemetry,
+Rows are derived from the Orbital Refuelling's synthetic telemetry,
 deterministic rule alerts, phase-aware ML scores, and attribution output. The
 LLM is trained to explain those monitoring outputs, not to replace them.
 """
@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover - optional UI helper
     tqdm = None
 
 
-INSTRUCTION = "Explain the likely spacecraft refueling anomaly from the telemetry summary."
+INSTRUCTION = "Explain the likely spacecraft refuelling anomaly from the telemetry summary."
 SAFETY_SUFFIX = (
     " This explanation is based on synthetic telemetry, rule alerts, and advisory ML "
     "scores; it is not flight-certified."
@@ -196,7 +196,7 @@ def _outputs_for_task(
             + SAFETY_SUFFIX
         )
     return (
-        f"This pattern is most consistent with {scenario} during the refueling sequence. "
+        f"This pattern is most consistent with {scenario} during the refuelling sequence. "
         f"{trend_text.capitalize()} match the simulator behavior: {description.lower()} "
         f"The rule alert level is {severity}, and the ML score of {ml_score:.2f} adds advisory "
         f"evidence of abnormal multivariate behavior."
@@ -278,7 +278,7 @@ def write_jsonl(path: Path, rows: Iterable[dict[str, str]]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate RefuelGuard-LM instruction data.")
+    parser = argparse.ArgumentParser(description="Generate Orbital Refuelling LM instruction data.")
     parser.add_argument("--output-dir", type=Path, default=Path("llm/data"))
     parser.add_argument("--n-examples", type=int, default=300)
     parser.add_argument("--seed", type=int, default=42)

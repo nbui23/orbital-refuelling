@@ -1,6 +1,6 @@
 """
 rules.py
-Deterministic safety rule engine for orbital refueling operations.
+Deterministic safety rule engine for orbital refuelling operations.
 
 Design principle: hard limits are non-negotiable. The ML detector supplements
 these rules by catching subtle multivariate drift before thresholds are hit.

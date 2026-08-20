@@ -1,8 +1,8 @@
-# Orbital Refueling Telemetry Simulator
+# Orbital Refuelling
 
-Autonomous orbital refueling anomaly detection: a synthetic Python prototype demonstrating hybrid deterministic and machine-learning monitoring for spacecraft autonomy.
+Autonomous orbital refuelling anomaly detection: a synthetic Python prototype demonstrating hybrid deterministic and machine-learning monitoring for spacecraft autonomy.
 
-Orbital Refueling Telemetry Simulator is an educational portfolio project. It is not flight software, not an autonomous abort system, not a real spacecraft diagnosis tool, and not based on real spacecraft telemetry. All telemetry is procedurally generated with simplified physics.
+Orbital Refuelling is an educational portfolio project. It is not flight software, not an autonomous abort system, not a real spacecraft diagnosis tool, and not based on real spacecraft telemetry. All telemetry is procedurally generated with simplified physics.
 
 ## Why This Project Exists
 
@@ -10,7 +10,7 @@ Autonomous propellant transfer between spacecraft is a high-stakes operation wit
 
 Some faults are obvious because one signal crosses a hard engineering limit. Others are subtle: a pressure sensor can drift, a pump can degrade gradually, or flow and pressure can move in a correlated pattern that is individually borderline but collectively unusual.
 
-Orbital Refueling Telemetry Simulator demonstrates a monitoring architecture for that split:
+Orbital Refuelling demonstrates a monitoring architecture for that split:
 
 - deterministic rules for explicit hard-limit checks
 - a phase-aware ML anomaly detector for advisory early warning
@@ -19,7 +19,7 @@ Orbital Refueling Telemetry Simulator demonstrates a monitoring architecture for
 
 ## Demo Highlights
 
-- Full 410-second synthetic orbital refueling mission sampled at 2 Hz
+- Full 410-second synthetic orbital refuelling mission sampled at 2 Hz
 - Nine mission phases, from approach through retreat
 - Ten selectable scenarios: nominal plus nine anomaly cases
 - Deterministic rule alerts with severity and recommended actions
@@ -39,9 +39,9 @@ Orbital Refueling Telemetry Simulator demonstrates a monitoring architecture for
 | Hard-limit breach | Pump current spikes above the safety threshold | Deterministic rule alert |
 | Subtle multivariate drift | Flow, pressure, and pump current move into an unusual combined pattern | ML anomaly score |
 
-Rules alone may miss gradual correlated degradation. ML alone is not appropriate as the authority for safety-critical decisions. Orbital Refueling Telemetry Simulator keeps both layers independent: rules provide hard engineering checks, while ML provides advisory pattern recognition.
+Rules alone may miss gradual correlated degradation. ML alone is not appropriate as the authority for safety-critical decisions. Orbital Refuelling keeps both layers independent: rules provide hard engineering checks, while ML provides advisory pattern recognition.
 
-## Refueling Phases
+## Refuelling Phases
 
 | Phase | Duration | What happens |
 |---|---:|---|
@@ -86,7 +86,7 @@ Rules alone may miss gradual correlated degradation. ML alone is not appropriate
 | `scripts/validate_scenarios.py` | Scenario validation summary |
 | `tests/` | Regression tests for simulator, rules, detector, and explanations |
 | `docs/` | Architecture and implementation notes |
-| `llm/` | Optional RefuelGuard-LM research extension for fine-tuned telemetry explanations |
+| `llm/` | Optional Orbital Refuelling LM research extension for fine-tuned telemetry explanations |
 
 ## How To Run
 
@@ -146,9 +146,9 @@ Expected validation story:
 
 These numbers are regression evidence for synthetic scenarios, not real-world performance estimates.
 
-## RefuelGuard-LM: Fine-Tuned Telemetry Explanation Model
+## Orbital Refuelling LM: Fine-Tuned Telemetry Explanation Model
 
-RefuelGuard-LM is an optional research extension under `llm/`. It uses Orbital Refueling Simulator synthetic telemetry to train a small open-source LLM adapter that explains anomaly summaries.
+Orbital Refuelling LM is an optional research extension under `llm/`. It uses Orbital Refuelling synthetic telemetry to train a small open-source LLM adapter that explains anomaly summaries.
 
 The LLM does not replace deterministic rules or the phase-aware anomaly detector. It explains their outputs: mission phase, scenario context, rule alerts, advisory ML anomaly score, and top contributing signals.
 
@@ -169,14 +169,14 @@ Evaluate base versus fine-tuned outputs:
 
 ```bash
 python3 llm/evals/evaluate_base_vs_finetuned.py \
-  --adapter-path llm/training/outputs/refuelguard-lm-lora
+  --adapter-path llm/training/outputs/orbital-refuelling-lm-lora
 ```
 
 This extension is synthetic-data research only. It is not flight software, not a certified diagnosis model, and not a safety decision authority.
 
 ## Optional Fine-Tuned LLM Explainer
 
-The Streamlit dashboard can optionally use the fine-tuned RefuelGuard-LM adapter as an explanation mode. The architecture stays hybrid and conservative:
+The Streamlit dashboard can optionally use the fine-tuned Orbital Refuelling LM adapter as an explanation mode. The architecture stays hybrid and conservative:
 
 ```text
 Telemetry
@@ -205,7 +205,7 @@ Then choose one of the dashboard explanation modes:
 By default the app looks for the LoRA adapter at:
 
 ```text
-llm/training/outputs/refuelguard-lm-lora
+llm/training/outputs/orbital-refuelling-lm-lora
 ```
 
 If the adapter or model cannot be loaded, the dashboard shows a warning and falls back to deterministic explanation text instead of crashing. LLM explanations are local-only and should include uncertainty wording, synthetic-data scope, and “not flight-certified” safety language.
@@ -217,7 +217,7 @@ The public Community Cloud deployment should be treated as a deterministic dashb
 On a larger host with local model assets, set this environment variable to opt in:
 
 ```bash
-REFUELGUARD_ENABLE_LOCAL_LLM=1 streamlit run app.py
+ORBITAL_REFUELLING_ENABLE_LOCAL_LLM=1 streamlit run app.py
 ```
 
 ## Documentation
