@@ -1,4 +1,5 @@
 import itertools
+from pathlib import Path
 
 import pytest
 
@@ -101,3 +102,9 @@ def test_labels_match_adr_0001():
     assert rows["stuck_at_pressure"].sum() == 200
     assert not rows["sensor_drift"].iloc[0] and rows["sensor_drift"].iloc[1:].all()
     assert rows["partial_blockage"].iloc[-1] and not rows["slow_leak"].iloc[-1]
+
+
+def test_site_can_animate_every_action():
+    script = (Path(__file__).parents[1] / "site" / "main.js").read_text()
+    missing = [a.name for a in ACTIONS if f'"{a.name}": {{' not in script]
+    assert not missing

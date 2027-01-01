@@ -68,7 +68,10 @@ def main() -> None:
         "phases": PHASE_DURATIONS,
         "expected": columns(profile.mean),
         "noise": columns(profile.std),
-        "modes": {k: {"component": m.component, "label": m.label} for k, m in MODES.items()},
+        "modes": {k: {
+            "component": m.component, "label": m.label, "phases": m.phases,
+            "causes": {signal: sorted(values) for signal, values in m.causes.items()},
+        } for k, m in MODES.items()},
     })
     for scenario in ANOMALY_SCENARIOS:
         run = generate_telemetry(scenario, SEED)

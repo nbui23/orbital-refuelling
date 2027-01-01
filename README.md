@@ -9,7 +9,7 @@ A simulated spacecraft refuels another in orbit. You break a part. The system wo
 1. `simulator.py` generates a 410-second mission: 9 phases, 17 signals, and one of 9 injected faults.
 2. `diagnosis.py` compares the signals with the expected profile and names the symptoms, such as "flow rate is low". It then finds the minimal sets of component faults that explain every symptom (Reiter's hitting-set diagnosis).
 3. `planner.py` searches for the cheapest recovery with A* over STRIPS-style actions. If several explanations are plausible, one plan covers all of them.
-4. `site/` replays the result in three.js. Python computes the data ahead of time, so the site needs no server.
+4. `site/` replays the result in three.js. Click a part to break it, watch the suspects get crossed out, then let the spacecraft carry out the plan. Python computes the data ahead of time, so the site needs no server.
 
 The most interesting case is `sensor_dropout`. When one pressure sensor dies, the system blames that sensor. When a second sensor dies, it blames the electronics box that both sensors share, because one fault is likelier than two.
 

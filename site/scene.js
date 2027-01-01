@@ -5,7 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const COLOR = {
   ink: 0x142730, sky: 0xc6d3d7, hull: 0xf3f5f4, steel: 0x8ea1a9, dark: 0x3b505a,
-  propellant: 0x1c5fa8, panel: 0x27476b, suspect: 0xf0a81c, fault: 0xd8371f, focus: 0x3d8be0,
+  propellant: 0x1c5fa8, panel: 0x27476b, suspect: 0xf0a81c, fault: 0xd8371f, focus: 0x3d8be0, fixed: 0x2b8a66,
 };
 const ease = (t) => t * t * (3 - 2 * t);
 const mix = THREE.MathUtils.lerp;
@@ -19,13 +19,28 @@ const GAP = {
 };
 const ARM_REACH = { approach: [0, 0], arm_alignment: [0, 1], disconnect: [1, 0], retreat: [0, 0] };
 
+// Everything the drawing needs, as plain numbers, so a recovery can tween between poses.
+export function poseFrom({ phase, progress, signals: s, expected: e, mass, time }) {
+  const gap = mix(...GAP[phase], ease(progress));
+  const flowing = phase === "main_transfer" || phase === "pressure_equalization";
+  return {
+    gap, time, mass,
+    reach: ease(mix(...(ARM_REACH[phase] ?? [1, 1]), progress)),
+    miss: clamp((s.end_effector_position_error - e.end_effector_position_error) / 60, 0, 1),
+    slosh: phase === "main_transfer" ? clamp((s.flow_rate - e.flow_rate) * 2.2, -0.5, 0.5) : 0,
+    leak: gap === 0 ? clamp((e.seal_pressure - s.seal_pressure - 0.3) / 2.5, 0, 1) : 0,
+    flow: s.flow_rate, pump: s.pump_current, seal: s.seal_pressure,
+    roll: s.attitude_error, valve: flowing ? 1 : 0, vent: 0, thrust: 0,
+  };
+}
+
 export const NAMES = {
   pump: "Pump", line: "Transfer line", seal: "Docking seal", arm: "Arm", tank: "Donor tank",
   line_sensor: "Line sensor", donor_sensor: "Donor sensor", receiver_sensor: "Receiver sensor",
   electronics: "Sensor electronics",
 };
 
-export function createScene(canvas, labelLayer, onFocusChange) {
+export function createScene(canvas, labelLayer, { breakable, onFocusChange, onPick }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -80,7 +95,17 @@ export function createScene(canvas, labelLayer, onFocusChange) {
     const label = document.createElement("span");
     label.hidden = true;
     labelLayer.append(label);
-    components[id] = { material, base: new THREE.Color(color), point, label, state: "", opacity: material.opacity };
+    material.userData.id = id;
+    let spot = null;
+    if (breakable.includes(id)) {
+      spot = document.createElement("button");
+      spot.type = "button";
+      spot.ariaLabel = `Break the ${NAMES[id].toLowerCase()}`;
+      spot.append(Object.assign(document.createElement("b"), { textContent: NAMES[id] }));
+      spot.onclick = () => onPick(id, spot.getBoundingClientRect());
+      labelLayer.append(spot);
+    }
+    components[id] = { spot, material, base: new THREE.Color(color), point, label, state: "", opacity: material.opacity };
     return material;
   }
 
@@ -158,13 +183,29 @@ export function createScene(canvas, labelLayer, onFocusChange) {
     part(rotor, new THREE.BoxGeometry(0.34, 0.07, 0.4), pumpMaterial, { at: [Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0], turn: [0, 0, a + 0.5] });
   }
 
-  const lineMaterial = component("line", servicer, [-1.25, 0.2, 0.1], 0xdfeaf0, { ...glass, opacity: 0.45 });
+  const lineMaterial = component("line", client, [1.3, 0.15, 0.1], 0xdfeaf0, { ...glass, opacity: 0.45 });
   part(servicer, tube([[-3.1, 0, 0], [-2.8, 0, 0]], 0.15, 4), lineMaterial, { edges: false, shadow: false });
   part(servicer, tube([[-1.9, 0, 0], [-1.5, -0.12, 0.1], [-1, 0.05, 0.1], [-0.5, 0, 0], [0, 0, 0]], 0.15), lineMaterial, { edges: false, shadow: false });
   part(client, tube([[0, 0, 0], [0.9, 0, 0], [1.75, 0, 0]], 0.15, 12), lineMaterial, { edges: false, shadow: false });
   const route = new THREE.CatmullRomCurve3(
     [[-3.2, 0, 0], [-2.8, 0, 0], [-2.35, -0.3, 0.1], [-1.9, 0, 0], [-1.5, -0.12, 0.1], [-1, 0.05, 0.1], [-0.5, 0, 0], [0, 0, 0], [0.9, 0, 0], [1.9, 0, 0]]
       .map((p) => new THREE.Vector3(...p)), false, "centripetal");
+
+  // Transfer valve: the wheel turns a quarter when it opens or closes.
+  const valve = new THREE.Group();
+  valve.position.set(-1.62, -0.1, 0.1);
+  servicer.add(valve);
+  part(valve, new THREE.CylinderGeometry(0.2, 0.2, 0.26, 20), steel, { turn: alongX });
+  const wheel = new THREE.Group();
+  wheel.position.set(0, 0, 0.34);
+  valve.add(wheel);
+  part(valve, new THREE.CylinderGeometry(0.035, 0.035, 0.3, 8), dark, { at: [0, 0, 0.2], turn: [Math.PI / 2, 0, 0], edges: false });
+  part(wheel, new THREE.TorusGeometry(0.17, 0.03, 8, 28), dark, { edges: false });
+  part(wheel, new THREE.BoxGeometry(0.32, 0.045, 0.045), dark, { edges: false });
+
+  const plume = part(servicer, new THREE.ConeGeometry(0.62, 2.6, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+    { at: [-7.9, 0, 0], turn: [0, 0, Math.PI / 2], edges: false, shadow: false });
 
   const sealMaterial = component("seal", client, [0, 0.55, 0], COLOR.dark);
   part(servicer, new THREE.CylinderGeometry(0.42, 0.7, 0.75, 32, 1, true, 2.2, 4.4), hullMaterial, { at: [-0.42, 0, 0], turn: alongX });
@@ -274,42 +315,48 @@ export function createScene(canvas, labelLayer, onFocusChange) {
   }
 
   let snap = true;
-  /** pose: {phase, progress, signals, expected, mass, time}; step: mission seconds since the last frame */
+  /** pose: see poseFrom; step: mission seconds since the last frame */
   function render(pose, step, seconds) {
-    const { signals: s, expected: e, phase, progress } = pose;
-    const gap = mix(...GAP[phase], ease(progress));
+    const { gap, reach } = pose;
     servicer.position.x = -gap;
-    servicer.rotation.x = (s.attitude_error * Math.PI) / 180 * 1.5 * Math.sin(pose.time * 0.4);
+    servicer.rotation.x = (pose.roll * Math.PI) / 180 * 1.5 * Math.sin(pose.time * 0.4);
     scene.updateMatrixWorld();
 
-    const sloshing = clamp((s.flow_rate - e.flow_rate) * 2.2, -0.5, 0.5);
-    setDonor(0.9 - pose.mass * 0.0125, phase === "main_transfer" ? sloshing : 0);
+    setDonor(0.9 - pose.mass * 0.0125, pose.slosh);
     setReceiver(0.1 + pose.mass * 0.0125, 0);
-    rotor.rotation.z -= Math.max(s.pump_current - 0.3, 0) * step * 0.35;
-    seal.scale.setScalar(1 + 0.03 * clamp(s.seal_pressure, 0, 5) / 5);
+    rotor.rotation.z -= Math.max(pose.pump - 0.3, 0) * step * 0.35;
+    seal.scale.setScalar(1 + 0.03 * clamp(pose.seal, 0, 5) / 5);
 
-    const miss = Math.max(s.end_effector_position_error - e.end_effector_position_error, 0);
-    const reach = ease(mix(...(ARM_REACH[phase] ?? [1, 1]), progress));
+    wheel.rotation.z = (pose.valve * Math.PI) / 2;
+    plume.visible = pose.thrust > 0.01;
+    plume.material.opacity = pose.thrust * 0.75;
+    plume.scale.set(1, 0.6 + pose.thrust * 0.4 + 0.05 * Math.sin(pose.time * 20), 1);
     const stowed = new THREE.Vector3(-2.3, 2.75, 0);
-    const target = grapple.clone().add(new THREE.Vector3(gap, clamp(miss / 60, 0, 1) * 0.9 * reach, 0));
+    const target = grapple.clone().add(new THREE.Vector3(gap, pose.miss * 0.9 * reach, 0));
     setArm(stowed.lerp(target, reach));
 
-    const flowing = s.flow_rate > 0.02 && gap === 0;
+    const flowing = Math.abs(pose.flow) > 0.02 && gap < 0.01;
     drops.visible = flowing;
     if (flowing) {
-      flowOffset = (flowOffset + s.flow_rate * step * 0.11) % 1;
+      flowOffset = (flowOffset + pose.flow * step * 0.11 + 1) % 1;
       for (let i = 0; i < drops.count; i++) {
         drops.setMatrixAt(i, matrix.setPosition(route.getPointAt((i / drops.count + flowOffset) % 1)));
       }
       drops.instanceMatrix.needsUpdate = true;
     }
-    const leak = gap === 0 ? clamp((e.seal_pressure - s.seal_pressure - 0.3) / 2.5, 0, 1) : 0;
-    spray.visible = leak > 0;
-    spray.count = Math.ceil(leak * SPRAY);
+    const venting = pose.vent > 0.01;
+    const amount = venting ? pose.vent : pose.leak;
+    spray.visible = amount > 0.01;
+    spray.count = Math.ceil(amount * SPRAY);
     for (let i = 0; i < spray.count; i++) {
       const age = (pose.time * 0.35 + i * 0.618) % 1;
-      const angle = i * 2.4;
+      const angle = i * 1.7;
       const r = 0.5 + age * 1.3;
+      if (venting) {
+        const wide = age * 0.5;
+        spray.setMatrixAt(i, matrix.setPosition(-1.25 - gap + Math.cos(angle) * wide, -0.3 - age * 1.2, 0.3 + age * 2.2 + Math.sin(angle) * wide));
+        continue;
+      }
       spray.setMatrixAt(i, matrix.setPosition(Math.sin(i * 5.1) * age * 0.5, Math.cos(angle) * r, Math.sin(angle) * r));
     }
     spray.instanceMatrix.needsUpdate = true;
@@ -320,9 +367,10 @@ export function createScene(canvas, labelLayer, onFocusChange) {
     let distance = (14.5 + gap * 1.5) * Math.max(1, 1.75 / camera.aspect);
     if (view.focus) {
       components[view.focus].point.getWorldPosition(point);
-      distance *= 0.5;
+      distance *= 0.6;
     } else {
-      point.set(-0.9 - gap / 2, 0.35, 0);
+      point.set(-0.9 - gap / 2 - pose.thrust * 1.3, 0.35, 0);
+      distance *= 1 + pose.thrust * 0.25; // keep the plume in frame
     }
     const rate = snap ? 1 : 1 - Math.exp(-seconds * 5);
     snap = false;
@@ -333,6 +381,10 @@ export function createScene(canvas, labelLayer, onFocusChange) {
 
     const { clientWidth: w, clientHeight: h } = canvas;
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+    const place = (point) => {
+      const p = point.project(camera);
+      return `translate(${(p.x + 1) * w / 2}px, ${(1 - p.y) * h / 2}px)`;
+    };
     for (const [id, c] of Object.entries(components)) {
       const kind = c.state || (view.focus === id ? "focus" : "");
       c.material.color.lerp(kind ? new THREE.Color(COLOR[kind]) : c.base, rate);
@@ -340,14 +392,28 @@ export function createScene(canvas, labelLayer, onFocusChange) {
       c.material.emissive.set(kind ? COLOR[kind] : 0).multiplyScalar(c.state === "fault" && !still.matches ? 0.35 * pulse : 0.15);
       c.label.hidden = !kind;
       if (kind) {
-        const p = c.point.getWorldPosition(point).project(camera);
         c.label.className = kind;
         if (c.label.textContent !== c.text) c.label.textContent = c.text;
-        c.label.style.transform = `translate(${(p.x + 1) * w / 2}px, ${(1 - p.y) * h / 2}px) translate(-50%, calc(-100% - 26px))`;
+        c.label.style.transform = `${place(c.point.getWorldPosition(point))} translate(-50%, calc(-100% - 26px))`;
       }
+      if (c.spot) c.spot.style.transform = `${place(c.point.getWorldPosition(point))} translate(-50%, -50%)`;
     }
     renderer.render(scene, camera);
   }
+
+  // A click that is not a drag picks the nearest breakable part under the pointer.
+  const ray = new THREE.Raycaster();
+  let down = null;
+  canvas.addEventListener("pointerdown", (event) => { down = [event.clientX, event.clientY]; });
+  canvas.addEventListener("click", (event) => {
+    if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5) return;
+    const box = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(
+      ((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
+    const id = ray.intersectObjects(scene.children, true)
+      .map((hit) => hit.object.material.userData.id).find((hit) => breakable.includes(hit));
+    if (id) onPick(id, new DOMRect(event.clientX, event.clientY, 0, 0));
+  });
 
   return { render, setStates, setFocus };
 }

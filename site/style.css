@@ -20,23 +20,26 @@ button, select { font: inherit; color: inherit; }
 
 .console {
   display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 380px;
-  grid-template-areas: "head side" "view side" "dock dock";
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 380px;
+  grid-template-areas: "view side" "dock dock";
   height: 100dvh;
   min-height: 680px;
 }
 
 header {
-  grid-area: head;
+  grid-area: view;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   column-gap: 24px;
-  align-items: end;
   padding: 16px 24px;
+  pointer-events: none;
 }
+header select { pointer-events: auto; }
 h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
-header p { grid-row: 2; color: var(--steel); }
-header label { grid-row: 1 / 3; grid-column: 2; display: grid; gap: 4px; font-size: 13px; color: var(--steel); }
+header p { grid-row: 2; max-width: 44ch; }
+header label { grid-row: 1 / 3; grid-column: 2; display: grid; gap: 4px; font-size: 13px; }
 select, .transport button, #reset-view {
   background: #fff;
   border: 1px solid var(--steel);
@@ -68,6 +71,65 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
 #labels span::after { content: ""; position: absolute; left: 50%; top: 100%; height: 26px; border-left: 2px solid currentColor; }
 #labels span.fault { background: var(--fault); color: #fff; }
 #labels span.fault::after { color: var(--fault); }
+#labels span.fixed { background: #2b8a66; color: #fff; }
+#labels span.fixed::after { color: #2b8a66; }
+#labels button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#labels button::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: inset 0.15s;
+}
+#labels button:hover::before, #labels button:focus-visible::before { inset: 5px; background: var(--fault); }
+#labels button b {
+  display: none;
+  position: absolute;
+  left: 32px;
+  top: 4px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#labels button:hover, #labels button:focus-visible { z-index: 2; }
+#labels button:hover b, #labels button:focus-visible b { display: block; }
+.recovering #labels button { display: none; }
+
+#break-menu { position: fixed; inset: auto; margin: 0; padding: 12px; width: 220px; border: 1px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); }
+#break-menu strong { display: block; margin-bottom: 8px; }
+#break-menu button { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 4px; background: var(--fault); color: #fff; font-weight: 700; text-align: left; cursor: pointer; }
+#break-menu button:hover { background: #a42511; }
+
+#caption {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  max-width: calc(100% - 48px);
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+#caption small { display: block; font-size: 13px; font-weight: 400; }
+
 #labels span.focus { background: var(--propellant); color: #fff; }
 #labels span.focus::after { color: var(--propellant); }
 
@@ -76,8 +138,6 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
 .reasoning h3 { font-size: 15px; margin: 22px 0 6px; }
 .reasoning ul, .reasoning ol { list-style: none; padding: 0; }
 .reasoning p { color: var(--steel); }
-.symptoms li { display: flex; justify-content: space-between; gap: 12px; }
-.symptoms time { color: var(--steel); font-variant-numeric: tabular-nums; }
 .reasoning li button {
   display: block;
   width: 100%;
@@ -90,18 +150,39 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
   cursor: pointer;
 }
 .reasoning li button:hover { background: #dfe7e9; }
-.causes button { display: grid !important; grid-template-columns: 1fr auto; gap: 0 12px; }
-.causes .bar { display: block; grid-column: 1 / 3; height: 6px; margin-top: 4px; background: #d7e0e3; }
-.causes .bar i { display: block; height: 100%; background: var(--suspect); }
-.causes li.sure .bar i { background: var(--fault); }
+
+/* Clues on the left, suspects on the right, a line wherever a suspect explains a clue. */
+.evidence { position: relative; display: grid; grid-template-columns: 128px 168px; justify-content: space-between; margin-top: 18px; }
+.evidence h3 { margin: 0 0 8px; }
+.evidence svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.evidence path { fill: none; stroke: var(--line); stroke-width: 1.5; transition: stroke 0.15s; }
+.evidence path.hot { stroke: var(--suspect); stroke-width: 3; }
+.evidence.sure path.hot { stroke: var(--fault); }
+.evidence path.new { stroke-dasharray: 1; animation: draw 0.7s ease-out; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.evidence ul { display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: 13px; line-height: 1.3; }
+.evidence h3 + ul { grid-row: 2; }
+.clues li { padding-right: 8px; border-right: 3px solid var(--ink); }
+.clues small { display: block; font-size: 12px; color: var(--steel); }
+.evidence .suspects button { margin: 0; padding: 5px 8px; border: 1px solid var(--line); background: #fff; position: relative; overflow: hidden; }
+.suspects button i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--suspect); transition: width 0.4s; }
+.sure .suspects li:first-child button { border-color: var(--fault); }
+.sure .suspects li:first-child i { background: var(--fault); }
+.suspects small { float: right; margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.suspects .out button { border-style: dashed; background: none; color: var(--steel); text-decoration: line-through; }
+.why { margin-top: 12px; min-height: 3em; font-size: 13px; }
+.recover { width: 100%; margin-top: 20px; padding: 11px 16px; border: 0; border-radius: 4px; background: var(--propellant); color: #fff; font-weight: 700; cursor: pointer; }
+.recovering :is(.evidence, .why, header p), .recover:disabled { display: none; }
+.recover:hover { background: #154a84; }
+.reasoning li.now button { background: var(--ink); color: #fff; }
+.reasoning li.now button::before { color: #fff !important; }
+.reasoning li.done { color: #2b8a66; }
+.reasoning li.done button::before { content: "✓" !important; color: #2b8a66; }
+
 .reasoning ol { counter-reset: step; }
 .reasoning ol li { counter-increment: step; }
 .reasoning ol button { padding-left: 34px; position: relative; }
 .reasoning ol button::before { content: counter(step); position: absolute; left: 8px; color: var(--steel); font-variant-numeric: tabular-nums; }
-details { margin-top: 10px; }
-summary { cursor: pointer; color: var(--steel); }
-details li { margin-top: 8px; font-size: 13px; }
-details s { display: block; }
 
 .dock { grid-area: dock; padding: 10px 24px 14px; border-top: 1px solid var(--line); }
 .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
@@ -142,9 +223,15 @@ tbody th { font-weight: inherit; }
 @media (max-width: 860px) {
   .console { display: flex; flex-direction: column; height: auto; min-height: 0; }
   header { grid-template-columns: 1fr; gap: 8px; padding: 16px; }
+  .evidence { grid-template-columns: 38% 50%; }
+  #caption { left: 16px; bottom: 12px; font-size: 16px; }
   header p, header label { grid-row: auto; grid-column: 1; }
   .view { height: 46vh; min-height: 300px; }
   .dock { padding: 10px 16px; }
   .reasoning { order: 1; border: 0; border-top: 1px solid var(--line); padding: 20px 16px; }
   #clock { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evidence path.new { animation: none; }
 }

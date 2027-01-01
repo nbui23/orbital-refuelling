@@ -24,8 +24,8 @@
 <main class="console">
   <header>
     <h1>Orbital Refuelling</h1>
-    <p>Break the spacecraft. It works out which part failed and plans the recovery.</p>
-    <label>Fault to inject
+    <p>Pick a part to break. The spacecraft works out what failed and repairs itself.</p>
+    <label>Or choose a fault
       <select id="scenario">
         <optgroup label="Hardware">
           <option value="partial_blockage">Blocked transfer line</option>
@@ -47,7 +47,9 @@
 
   <section class="view" aria-label="3D view of the two spacecraft">
     <canvas id="scene"></canvas>
-    <div id="labels" aria-hidden="true"></div>
+    <div id="labels"></div>
+    <div id="break-menu" popover></div>
+    <p id="caption" aria-live="polite" hidden></p>
     <button id="reset-view" hidden>Show both spacecraft</button>
     <p id="scene-error" hidden>This browser cannot start WebGL, so the 3D view is off. The timeline and diagnosis still work.</p>
   </section>
@@ -63,7 +65,7 @@
       <label>Speed
         <select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select>
       </label>
-      <button id="jump">Go to first symptom</button>
+      <button id="jump">Next clue</button>
       <output id="clock"></output>
     </div>
     <div class="tracks">
@@ -92,7 +94,7 @@
   <p>The machine learning model (IsolationForest) loses to a distance formula from 1936. It stays in the project because that result is useful: on this data, a model of the hardware beats a model of the statistics.</p>
 
   <h2>What this does not prove</h2>
-  <p>All telemetry is simulated, with simplified physics. I wrote both the fault simulator and the fault model, so the diagnoser knows every fault that it will meet. Its score shows that the reasoning is sound, not that it would handle a surprise on a real spacecraft. The diagnoser also knows the exact mission timeline, which the other methods do not use. Faults are tested at full strength only. The plan is advice: the replay does not carry it out.</p>
+  <p>All telemetry is simulated, with simplified physics. I wrote both the fault simulator and the fault model, so the diagnoser knows every fault that it will meet. Its score shows that the reasoning is sound, not that it would handle a surprise on a real spacecraft. The diagnoser also knows the exact mission timeline, which the other methods do not use. Faults are tested at full strength only. The recovery animation illustrates the plan. It is not simulated telemetry.</p>
   <p><a href="https://github.com/nbui23/orbital-refuelling">Read the source on GitHub</a></p>
 </article>
 </body>
