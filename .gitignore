@@ -21,13 +21,10 @@ env/
 # Local app and generated outputs
 .streamlit/secrets.toml
 outputs/
+site/data/*
+!site/data/evaluation.json
 
-# Orbital Refuelling LM generated artifacts
-llm/data/train.jsonl
-llm/data/val.jsonl
-llm/data/test.jsonl
-llm/training/outputs/
-llm/evals/results.csv
+# Model artifacts
 checkpoints/
 *.ckpt
 *.safetensors
@@ -66,3 +63,6 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 .windsurf/
+
+# Wayfinder planning scratch
+.scratch/

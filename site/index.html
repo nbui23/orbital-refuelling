@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Refuelling</title>
+<meta name="description" content="A simulated spacecraft refuelling mission that finds its own faults and plans the recovery, using model-based diagnosis and A* planning.">
+<meta property="og:title" content="Orbital Refuelling">
+<meta property="og:image" content="https://nbui23.github.io/orbital-refuelling/preview.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='5' cy='8' r='4' fill='%231c5fa8'/><path d='M9 8h3' stroke='%23142730' stroke-width='2'/><circle cx='14' cy='8' r='2' fill='%23e39a00'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<main class="console">
+  <header>
+    <h1>Orbital Refuelling</h1>
+    <p>Break the spacecraft. It works out which part failed and plans the recovery.</p>
+    <label>Fault to inject
+      <select id="scenario">
+        <optgroup label="Hardware">
+          <option value="partial_blockage">Blocked transfer line</option>
+          <option value="slow_leak">Leaking docking seal</option>
+          <option value="pump_degradation">Worn-out pump</option>
+          <option value="arm_misalignment">Misaligned arm</option>
+          <option value="unstable_slosh">Sloshing propellant</option>
+        </optgroup>
+        <optgroup label="Sensors">
+          <option value="sensor_drift">Pressure readings drift</option>
+          <option value="sensor_dropout">Pressure readings cut out</option>
+          <option value="stuck_at_pressure">Pressure reading frozen</option>
+          <option value="bias_oscillation">Pressure readings oscillate</option>
+        </optgroup>
+        <option value="nominal">No fault</option>
+      </select>
+    </label>
+  </header>
+
+  <section class="view" aria-label="3D view of the two spacecraft">
+    <canvas id="scene"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <button id="reset-view" hidden>Show both spacecraft</button>
+    <p id="scene-error" hidden>This browser cannot start WebGL, so the 3D view is off. The timeline and diagnosis still work.</p>
+  </section>
+
+  <aside class="reasoning" aria-label="Diagnosis and recovery plan">
+    <h2 id="verdict" aria-live="polite">Loading the mission</h2>
+    <div id="detail"></div>
+  </aside>
+
+  <section class="dock" aria-label="Mission timeline">
+    <div class="transport">
+      <button id="play">Play</button>
+      <label>Speed
+        <select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select>
+      </label>
+      <button id="jump">Go to first symptom</button>
+      <output id="clock"></output>
+    </div>
+    <div class="tracks">
+      <svg id="plot" role="img" aria-label="Alerts and key signals over the mission"></svg>
+      <input id="scrub" type="range" min="0" max="409.5" step="0.5" value="0" aria-label="Mission time in seconds">
+    </div>
+  </section>
+</main>
+
+<article>
+  <h2>How it reasons</h2>
+  <p>Most fault detectors say that something looks odd. This one says which part is broken, why the other parts are not, and what to do next. It uses symbolic AI, the approach NASA flew on Deep Space 1 in 1999.</p>
+  <ol>
+    <li><strong>Name the symptoms.</strong> The system compares each signal with the expected mission profile and reduces it to a word: high, low, oscillating, frozen or lost.</li>
+    <li><strong>Find the smallest explanation.</strong> A model lists what each broken part would do to the signals. The system searches for the smallest sets of broken parts that explain every symptom, and drops any part whose expected effects never appear.</li>
+    <li><strong>Plan the recovery.</strong> An A* search over 17 possible actions finds the cheapest sequence that finishes the mission. If several explanations are plausible, the plan covers all of them.</li>
+  </ol>
+  <p>To see this at work, choose “Pressure readings cut out”. When one sensor dies, the system blames that sensor. When a second one dies, it changes its mind: one failed electronics box is likelier than two broken sensors.</p>
+
+  <h2>Does it work?</h2>
+  <p id="results-intro"></p>
+  <div class="scroll"><table id="results">
+    <thead><tr><th scope="col">Method</th><th scope="col">Faults caught</th><th scope="col">Typical delay</th><th scope="col">False alerts per healthy mission</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p>The machine learning model (IsolationForest) loses to a distance formula from 1936. It stays in the project because that result is useful: on this data, a model of the hardware beats a model of the statistics.</p>
+
+  <h2>What this does not prove</h2>
+  <p>All telemetry is simulated, with simplified physics. I wrote both the fault simulator and the fault model, so the diagnoser knows every fault that it will meet. Its score shows that the reasoning is sound, not that it would handle a surprise on a real spacecraft. The diagnoser also knows the exact mission timeline, which the other methods do not use. Faults are tested at full strength only. The plan is advice: the replay does not carry it out.</p>
+  <p><a href="https://github.com/nbui23/orbital-refuelling">Read the source on GitHub</a></p>
+</article>
+</body>
+</html>

@@ -61,6 +61,9 @@ SCENARIO_DESCRIPTIONS: dict[str, str] = {
     "unstable_slosh": "Propellant slosh causes oscillations in flow rate and line pressure during transfer.",
 }
 
+# These faults leave the receiver tank under-filled, so the run stays degraded after transfer.
+UNRECOVERED_SCENARIOS = ("partial_blockage", "pump_degradation")
+
 # Nominal physical constants (synthetic reference values)
 _DONOR_P: float = 300.0       # bar — donor tank initial pressure
 _RECEIVER_P: float = 50.0     # bar — receiver tank initial pressure
@@ -314,7 +317,8 @@ def generate_telemetry(scenario: str = "nominal", seed: int = 42) -> pd.DataFram
 
     Returns
     -------
-    DataFrame with one row per timestep (0.5 s intervals), 21 telemetry columns.
+    DataFrame with one row per timestep (0.5 s intervals), 21 telemetry columns,
+    plus the `is_anomaly` ground-truth label.
     """
     if scenario not in ANOMALY_SCENARIOS:
         raise ValueError(f"Unknown scenario '{scenario}'. Choose from: {ANOMALY_SCENARIOS}")
@@ -343,6 +347,7 @@ def generate_telemetry(scenario: str = "nominal", seed: int = 42) -> pd.DataFram
     rows: list[dict] = []
     t = 0.0
     mass = 0.0
+    fault_seen = False
 
     for phase in PHASES:
         duration = PHASE_DURATIONS[phase]
@@ -351,7 +356,14 @@ def generate_telemetry(scenario: str = "nominal", seed: int = 42) -> pd.DataFram
         for step in range(n_steps):
             t_phase = step / SAMPLE_RATE
             row = _nominal_row(phase, t, t_phase, duration, rng, mass)
+            healthy = dict(row)
             _inject_anomaly(row, scenario, phase, t, t_phase, t_anomaly_start, rng)
+            injected = row != healthy
+            fault_seen = fault_seen or injected
+            # Ground truth, ADR-0001: fault active now, or its effect not yet recovered.
+            row["is_anomaly"] = injected or (
+                fault_seen and scenario in UNRECOVERED_SCENARIOS and phase in PHASES[6:]
+            )
 
             row["total_mass_transferred"] = mass
             if phase == "main_transfer":
@@ -371,6 +383,6 @@ def generate_telemetry(scenario: str = "nominal", seed: int = 42) -> pd.DataFram
         "line_pressure", "flow_rate", "total_mass_transferred", "pump_current",
         "propellant_temperature", "line_temperature",
         "attitude_error", "reaction_wheel_speed",
-        "bus_voltage", "system_mode",
+        "bus_voltage", "system_mode", "is_anomaly",
     ]
     return df[ordered_cols].reset_index(drop=True)

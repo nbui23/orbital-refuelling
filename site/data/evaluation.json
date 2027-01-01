@@ -1,0 +1,82 @@
+{
+  "detectors": [
+    {
+      "name": "IsolationForest",
+      "detected": 69,
+      "runs": 90,
+      "median_delay_s": 45.0,
+      "false_alerts_per_run": 0.52,
+      "average_precision": 0.6127074501623521,
+      "missed": [
+        "bias_oscillation",
+        "sensor_dropout",
+        "stuck_at_pressure"
+      ]
+    },
+    {
+      "name": "Z-score",
+      "detected": 80,
+      "runs": 90,
+      "median_delay_s": 10.0,
+      "false_alerts_per_run": 0.32,
+      "average_precision": 0.8374985462704515,
+      "missed": [
+        "stuck_at_pressure"
+      ]
+    },
+    {
+      "name": "Mahalanobis distance",
+      "detected": 80,
+      "runs": 90,
+      "median_delay_s": 5.5,
+      "false_alerts_per_run": 0.3,
+      "average_precision": 0.8710363049207098,
+      "missed": [
+        "stuck_at_pressure"
+      ]
+    },
+    {
+      "name": "Threshold rules",
+      "detected": 40,
+      "runs": 90,
+      "median_delay_s": 40.25,
+      "false_alerts_per_run": 0.0,
+      "average_precision": null,
+      "missed": [
+        "bias_oscillation",
+        "sensor_drift",
+        "sensor_dropout",
+        "stuck_at_pressure",
+        "unstable_slosh"
+      ]
+    },
+    {
+      "name": "Model-based diagnosis",
+      "detected": 90,
+      "runs": 90,
+      "median_delay_s": 9.0,
+      "false_alerts_per_run": 0.0,
+      "average_precision": null,
+      "missed": []
+    }
+  ],
+  "diagnosis_correct": {
+    "slow_leak": 10,
+    "partial_blockage": 10,
+    "pump_degradation": 10,
+    "arm_misalignment": 10,
+    "sensor_drift": 10,
+    "sensor_dropout": 10,
+    "stuck_at_pressure": 10,
+    "bias_oscillation": 10,
+    "unstable_slosh": 10
+  },
+  "runs_per_fault": 10,
+  "nominal_runs": 100,
+  "alert_budget": 0.3,
+  "thresholds": {
+    "IsolationForest": 0.70872626880608,
+    "Z-score": 5.2890863677813496,
+    "Mahalanobis distance": 6.889324893645084
+  }
+}
