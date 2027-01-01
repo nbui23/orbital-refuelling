@@ -39,7 +39,7 @@ header {
 header select { pointer-events: auto; }
 h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
 header p { grid-row: 2; max-width: 44ch; }
-header label { grid-row: 1 / 3; grid-column: 2; display: grid; gap: 4px; font-size: 13px; }
+header label { grid-row: 1 / 3; grid-column: 2; display: grid; align-content: start; gap: 4px; font-size: 13px; }
 select, .transport button, #reset-view {
   background: #fff;
   border: 1px solid var(--steel);
@@ -61,18 +61,23 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
   position: absolute;
   left: 0;
   top: 0;
-  padding: 2px 8px;
+  height: 26px;
+  padding: 0 9px;
   border-radius: 3px;
   background: var(--suspect);
   font-size: 13px;
   font-weight: 700;
+  line-height: 26px;
   white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
 }
-#labels span::after { content: ""; position: absolute; left: 50%; top: 100%; height: 26px; border-left: 2px solid currentColor; }
+.recovering #labels span { pointer-events: none; }
+#labels span::after { content: ""; position: absolute; left: var(--pin-x); top: 100%; height: var(--pin-length); border-left: 2px solid var(--ink); }
 #labels span.fault { background: var(--fault); color: #fff; }
-#labels span.fault::after { color: var(--fault); }
+#labels span.fault::after { border-color: var(--fault); }
 #labels span.fixed { background: #2b8a66; color: #fff; }
-#labels span.fixed::after { color: #2b8a66; }
+#labels span.fixed::after { border-color: #2b8a66; }
 #labels button {
   position: absolute;
   left: 0;
@@ -109,6 +114,7 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
 }
 #labels button:hover, #labels button:focus-visible { z-index: 2; }
 #labels button:hover b, #labels button:focus-visible b { display: block; }
+#labels button.covered:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .recovering #labels button { display: none; }
 
 #break-menu { position: fixed; inset: auto; margin: 0; padding: 12px; width: 220px; border: 1px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); }
@@ -131,7 +137,7 @@ header select { font-size: 16px; font-weight: 700; padding: 8px 12px; }
 #caption small { display: block; font-size: 13px; font-weight: 400; }
 
 #labels span.focus { background: var(--propellant); color: #fff; }
-#labels span.focus::after { color: var(--propellant); }
+#labels span.focus::after { border-color: var(--propellant); }
 
 .reasoning { grid-area: side; overflow-y: auto; padding: 20px 24px 24px; border-left: 1px solid var(--line); }
 .reasoning h2 { font-size: 21px; line-height: 1.3; }

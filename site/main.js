@@ -68,9 +68,11 @@ function openBreakMenu(component, names, box) {
 
 let world = null;
 let poseFrom = null;
+let partNames = {};
 try {
   const module = await import("./scene.js");
   poseFrom = module.poseFrom;
+  partNames = module.NAMES;
   world = module.createScene($("scene"), $("labels"), {
     breakable: Object.keys(BREAKS),
     onFocusChange: (focused) => { $("reset-view").hidden = !focused || Boolean(state.recovery); },
@@ -104,10 +106,16 @@ function showDiagnosis(d) {
       : `${d.candidates.length} possible causes`;
 
   const states = {};
-  for (const c of d.candidates.filter((c) => c.probability >= 0.1).reverse()) {
+  // Each label shows how likely it is that the part is broken, over all its fault modes.
+  const share = {};
+  for (const c of d.candidates) {
+    for (const id of new Set(c.modes.map((m) => mission.modes[m].component))) share[id] = (share[id] ?? 0) + c.probability;
+  }
+  for (const c of d.candidates.filter((c) => c.probability >= 0.1)) {
     for (const mode of c.modes) {
       const { component, label } = mission.modes[mode];
-      states[component] = { kind: sure ? "fault" : "suspect", text: sure ? label : `${label}?` };
+      states[component] = sure ? { kind: "fault", text: label }
+        : { kind: "suspect", text: `${partNames[component]} ${Math.round(share[component] * 100)}%` };
     }
   }
   world?.setStates(states);

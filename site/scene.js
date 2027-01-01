@@ -11,6 +11,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 const mix = THREE.MathUtils.lerp;
 const clamp = THREE.MathUtils.clamp;
 
+const LABEL_HEIGHT = 26; // matches #labels span in style.css
 // Gap between the craft in scene units, at the start and end of each phase.
 const GAP = {
   approach: [9, 3], arm_alignment: [3, 1.1], docking: [1.1, 0], seal_check: [0, 0],
@@ -103,6 +104,7 @@ export function createScene(canvas, labelLayer, { breakable, onFocusChange, onPi
       spot.ariaLabel = `Break the ${NAMES[id].toLowerCase()}`;
       spot.append(Object.assign(document.createElement("b"), { textContent: NAMES[id] }));
       spot.onclick = () => onPick(id, spot.getBoundingClientRect());
+      label.onclick = () => onPick(id, label.getBoundingClientRect());
       labelLayer.append(spot);
     }
     components[id] = { spot, material, base: new THREE.Color(color), point, label, state: "", opacity: material.opacity };
@@ -167,7 +169,7 @@ export function createScene(canvas, labelLayer, { breakable, onFocusChange, onPi
       surface.scale.setScalar(Math.sqrt(Math.max(r * r - level * level, 0.0001)));
     };
   }
-  const setDonor = tank(servicer, -4.2, 1.15, component("tank", servicer, [-4.2, 1.2, 0.2], 0xdfeaf0, glass));
+  const setDonor = tank(servicer, -4.2, 1.15, component("tank", servicer, [-4.2, 0.45, 1.05], 0xdfeaf0, glass));
   const setReceiver = tank(client, 2.7, 1.0, paint(0xdfeaf0, glass));
 
   // ---- pump, line and seal
@@ -381,10 +383,8 @@ export function createScene(canvas, labelLayer, { breakable, onFocusChange, onPi
 
     const { clientWidth: w, clientHeight: h } = canvas;
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
-    const place = (point) => {
-      const p = point.project(camera);
-      return `translate(${(p.x + 1) * w / 2}px, ${(1 - p.y) * h / 2}px)`;
-    };
+    const taken = []; // screen boxes that labels must avoid: [left, top, right, bottom]
+    const labelled = [];
     for (const [id, c] of Object.entries(components)) {
       const kind = c.state || (view.focus === id ? "focus" : "");
       c.material.color.lerp(kind ? new THREE.Color(COLOR[kind]) : c.base, rate);
@@ -393,10 +393,33 @@ export function createScene(canvas, labelLayer, { breakable, onFocusChange, onPi
       c.label.hidden = !kind;
       if (kind) {
         c.label.className = kind;
-        if (c.label.textContent !== c.text) c.label.textContent = c.text;
-        c.label.style.transform = `${place(c.point.getWorldPosition(point))} translate(-50%, calc(-100% - 26px))`;
+        if (c.label.textContent !== c.text) {
+          c.label.textContent = c.text;
+          c.width = c.label.offsetWidth;
+        }
       }
-      if (c.spot) c.spot.style.transform = `${place(c.point.getWorldPosition(point))} translate(-50%, -50%)`;
+      const p = c.point.getWorldPosition(point).project(camera);
+      c.x = (p.x + 1) * w / 2;
+      c.y = (1 - p.y) * h / 2;
+      if (kind) labelled.push(c);
+      if (c.spot) {
+        c.spot.classList.toggle("covered", Boolean(kind));
+        c.spot.style.transform = `translate(${c.x - 16}px, ${c.y - 16}px)`;
+        if (!kind) taken.push([c.x - 14, c.y - 14, c.x + 14, c.y + 14]);
+      }
+    }
+    // Lift each label until it touches no marker and no other label. Its pin stretches to the part.
+    for (const c of labelled.sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const left = clamp(c.x - c.width / 2, 8, Math.max(w - c.width - 8, 8));
+      let top = c.y - 24 - LABEL_HEIGHT;
+      let hit;
+      while ((hit = taken.find(([l, t, r, b]) => left < r + 6 && left + c.width > l - 6 && top < b + 6 && top + LABEL_HEIGHT > t - 6))) {
+        top = hit[1] - 7 - LABEL_HEIGHT;
+      }
+      taken.push([left, top, left + c.width, top + LABEL_HEIGHT]);
+      c.label.style.transform = `translate(${left}px, ${top}px)`;
+      c.label.style.setProperty("--pin-x", `${c.x - left}px`);
+      c.label.style.setProperty("--pin-length", `${c.y - top - LABEL_HEIGHT}px`);
     }
     renderer.render(scene, camera);
   }
