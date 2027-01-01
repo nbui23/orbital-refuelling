@@ -25,6 +25,7 @@
   <header>
     <h1>Orbital Refuelling</h1>
     <p>Pick a part to break. The spacecraft works out what failed and repairs itself.</p>
+    <a href="about.html">What am I looking at?</a>
     <label>Or choose a fault
       <select id="scenario">
         <optgroup label="Hardware">
@@ -74,28 +75,5 @@
     </div>
   </section>
 </main>
-
-<article>
-  <h2>How it reasons</h2>
-  <p>Most fault detectors say that something looks odd. This one says which part is broken, why the other parts are not, and what to do next. It uses symbolic AI, the approach NASA flew on Deep Space 1 in 1999.</p>
-  <ol>
-    <li><strong>Name the symptoms.</strong> The system compares each signal with the expected mission profile and reduces it to a word: high, low, oscillating, frozen or lost.</li>
-    <li><strong>Find the smallest explanation.</strong> A model lists what each broken part would do to the signals. The system searches for the smallest sets of broken parts that explain every symptom, and drops any part whose expected effects never appear.</li>
-    <li><strong>Plan the recovery.</strong> An A* search over 17 possible actions finds the cheapest sequence that finishes the mission. If several explanations are plausible, the plan covers all of them.</li>
-  </ol>
-  <p>To see this at work, choose “Pressure readings cut out”. When one sensor dies, the system blames that sensor. When a second one dies, it changes its mind: one failed electronics box is likelier than two broken sensors.</p>
-
-  <h2>Does it work?</h2>
-  <p id="results-intro"></p>
-  <div class="scroll"><table id="results">
-    <thead><tr><th scope="col">Method</th><th scope="col">Faults caught</th><th scope="col">Typical delay</th><th scope="col">False alerts per healthy mission</th></tr></thead>
-    <tbody></tbody>
-  </table></div>
-  <p>The machine learning model (IsolationForest) loses to a distance formula from 1936. It stays in the project because that result is useful: on this data, a model of the hardware beats a model of the statistics.</p>
-
-  <h2>What this does not prove</h2>
-  <p>All telemetry is simulated, with simplified physics. I wrote both the fault simulator and the fault model, so the diagnoser knows every fault that it will meet. Its score shows that the reasoning is sound, not that it would handle a surprise on a real spacecraft. The diagnoser also knows the exact mission timeline, which the other methods do not use. Faults are tested at full strength only. The recovery animation illustrates the plan. It is not simulated telemetry.</p>
-  <p><a href="https://github.com/nbui23/orbital-refuelling">Read the source on GitHub</a></p>
-</article>
 </body>
 </html>

@@ -4,6 +4,8 @@ A simulated spacecraft refuels another in orbit. You break a part. The system wo
 
 ![Cutaway view of two docked spacecraft with a blocked transfer line marked in red, next to the diagnosis and recovery plan](site/preview.png)
 
+[Open the simulator](https://nbui23.github.io/orbital-refuelling/) or [read the illustrated explainer](https://nbui23.github.io/orbital-refuelling/about.html).
+
 ## How it works
 
 1. `simulator.py` generates a 410-second mission: 9 phases, 17 signals, and one of 9 injected faults.

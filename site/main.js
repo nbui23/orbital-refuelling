@@ -1,10 +1,6 @@
-const $ = (id) => document.getElementById(id);
-const getJSON = async (name) => {
-  const response = await fetch(`data/${name}.json`);
-  if (!response.ok) throw new Error(`data/${name}.json returned ${response.status}`);
-  return response.json();
-};
+import { getJSON, phasesOf, viewAt } from "./data.js";
 
+const $ = (id) => document.getElementById(id);
 const UNITS = {
   line_pressure: "bar", donor_tank_pressure: "bar", receiver_tank_pressure: "bar", seal_pressure: "bar",
   flow_rate: "kg/s", pump_current: "A", line_temperature: "°C", propellant_temperature: "°C",
@@ -27,11 +23,7 @@ const mission = await getJSON("mission").catch((error) => {
   $("detail").textContent = `${error.message}. Run scripts/export_site.py, then reload.`;
   throw error;
 });
-const phases = [];
-for (const [name, duration] of Object.entries(mission.phases)) {
-  const start = phases.length ? phases.at(-1).end : 0;
-  phases.push({ name, start, end: start + duration });
-}
+const phases = phasesOf(mission);
 const DURATION = phases.at(-1).end;
 const LAST = DURATION - 1 / mission.rate;
 
@@ -387,21 +379,7 @@ function drawPlot() {
 }
 
 // ---- playback
-function pick(series, time) {
-  const index = Math.min(Math.floor(time * mission.rate), series.length - 1);
-  const next = Math.min(index + 1, series.length - 1);
-  return series[index] + (series[next] - series[index]) * (time * mission.rate - index);
-}
-const sample = (table, time) => Object.fromEntries(Object.entries(table).map(([k, v]) => [k, pick(v, time)]));
-
-function currentView() {
-  const { run, time } = state;
-  const phase = phases.find((p) => time < p.end);
-  return {
-    phase: phase.name, progress: (time - phase.start) / (phase.end - phase.start), time,
-    signals: sample(run.signals, time), expected: sample(mission.expected, time), mass: pick(run.mass, time),
-  };
-}
+const currentView = () => viewAt(mission, phases, state.run, state.time);
 
 function update(step, seconds) {
   const { run, time } = state;
@@ -487,20 +465,3 @@ requestAnimationFrame(function frame(now) {
   }
   requestAnimationFrame(frame);
 });
-
-// ---- measured results
-const results = await getJSON("evaluation");
-const order = ["Model-based diagnosis", "Mahalanobis distance", "Z-score", "IsolationForest", "Threshold rules"];
-const correct = Object.values(results.diagnosis_correct).reduce((a, b) => a + b, 0);
-const runs = results.detectors[0].runs;
-$("results-intro").textContent =
-  `I tested every method on ${runs} faulty and ${results.nominal_runs} healthy missions that it had not seen. ` +
-  `The diagnosis named the right broken part in ${correct} of ${runs}.`;
-$("results").tBodies[0].append(...order.map((name) => {
-  const r = results.detectors.find((d) => d.name === name);
-  return element("tr", {},
-    element("th", { scope: "row", textContent: name }),
-    element("td", { textContent: `${r.detected} of ${r.runs}` }),
-    element("td", { textContent: `${Math.round(r.median_delay_s)} s` }),
-    element("td", { textContent: r.false_alerts_per_run.toFixed(2) }));
-}));

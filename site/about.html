@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Orbital Refuelling?</title>
+<meta name="description" content="A simulated spacecraft refuelling mission that finds its own faults and plans the recovery, using model-based diagnosis and A* planning.">
+<meta property="og:title" content="What is Orbital Refuelling?">
+<meta property="og:image" content="https://nbui23.github.io/orbital-refuelling/preview.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='5' cy='8' r='4' fill='%231c5fa8'/><path d='M9 8h3' stroke='%23142730' stroke-width='2'/><circle cx='14' cy='8' r='2' fill='%23e39a00'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="about.js"></script>
+</head>
+<body class="explainer">
+<main class="story">
+  <div class="stage" aria-hidden="true">
+    <canvas id="scene"></canvas>
+    <div id="labels"></div>
+  </div>
+  <div class="steps">
+    <section data-time="22">
+      <h1>A gas station in orbit, run by nobody</h1>
+      <p>This is a simulation of one spacecraft refuelling another with no people on board. Halfway through, something breaks. The spacecraft must work out what, and fix it.</p>
+      <p>Scroll to follow the mission, or go straight in.</p>
+      <a class="start" href="./">Open the simulator</a>
+    </section>
+    <section data-time="45">
+      <h2>Why refuel in space?</h2>
+      <p>Many satellites retire with working electronics because they run out of fuel. A refuelling visit can give them more years.</p>
+      <p>It is a real technique. A Soviet Progress cargo ship first refuelled a space station in 1978. In 2007, the American Orbital Express mission moved fuel between two spacecraft without a crew.</p>
+    </section>
+    <section data-time="118">
+      <h2>First, they join up</h2>
+      <p>The craft on the left is the servicer, and it carries the fuel. The one on the right is the client, and it needs the fuel. The hulls are drawn cut open so that you can see inside.</p>
+      <p>The servicer closes the gap, its arm takes hold of the client, and the two ports meet at a docking seal.</p>
+    </section>
+    <section data-time="255">
+      <h2>Then the fuel moves</h2>
+      <p>A pump pushes fuel from the servicer’s tank, through a transfer line, into the client’s tank. The blue dots show the flow.</p>
+      <p>When the tank is full, the spacecraft check for leaks, let go and move apart. The whole mission takes just under seven minutes here. A real one would take much longer.</p>
+    </section>
+    <section data-time="255" data-run="partial_blockage" data-mark="line:fault:Blocked" data-focus="line">
+      <h2>Now something breaks</h2>
+      <p>Suppose the transfer line gets partly blocked. Nobody is there to look at it. All the spacecraft has is numbers: flow is low, line pressure is high, and the pump is drawing extra current.</p>
+      <p>A basic alarm can say that the pressure is too high. It cannot say why.</p>
+    </section>
+    <section data-time="235" data-run="sensor_dropout" data-mark="line_sensor:suspect:Dead sensor?;electronics:suspect:Dead electronics?">
+      <h2>Sometimes the sensor is lying</h2>
+      <p>Here the pressure reading falls to zero, but fuel is still flowing. The pressure is fine, and the measurement is not. Stopping the mission would be a mistake.</p>
+      <p>Is it the sensor, or the electronics box that reads it? One clue is not enough to be sure, so the system keeps both as suspects.</p>
+    </section>
+    <section data-time="325" data-run="sensor_dropout" data-mark="electronics:fault:Found it">
+      <h2>It reasons like a detective</h2>
+      <p>The system has a model of what each broken part would do. It looks for the smallest set of broken parts that explains every clue, and crosses out any suspect whose expected effects never appear.</p>
+      <p>When a second pressure reading dies, the answer changes. Two sensors failing together is unlikely. One failed electronics box, which both sensors share, explains everything.</p>
+    </section>
+    <section data-time="255" data-mark="pump:fixed:On spare pump" data-focus="pump">
+      <h2>Then it plans the repair</h2>
+      <p>The system knows 17 actions, such as closing a valve, switching to a spare pump or docking again. Each has a cost and conditions. It cannot vent the line while the pump runs, for example.</p>
+      <p>It searches for the cheapest sequence that still finishes the mission. If it cannot explain the clues at all, it backs away to safety.</p>
+    </section>
+    <section data-time="398">
+      <h2>Your turn</h2>
+      <p>In the simulator, click any marked part to break it. Watch the clues arrive and the suspects get crossed out. Then press “Carry out this plan”.</p>
+      <a class="start" href="./">Break something</a>
+    </section>
+  </div>
+</main>
+
+<article class="more">
+  <h2>Is this artificial intelligence?</h2>
+  <p>Yes, but not the chatbot kind. It is symbolic AI: the program reasons with explicit rules and models, so it can show why it reached each answer. NASA tested the same idea in 1999, when the Remote Agent software diagnosed faults and planned actions on board the Deep Space 1 probe.</p>
+
+  <h2>Does it work?</h2>
+  <p id="results-intro"></p>
+  <div class="scroll"><table id="results">
+    <thead><tr><th scope="col">Method</th><th scope="col">Faults caught</th><th scope="col">Typical delay</th><th scope="col">False alerts per healthy mission</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p>The machine learning model (IsolationForest) loses to a distance formula from 1936. It stays in the project because that result is useful: on this data, a model of the hardware beats a model of the statistics.</p>
+
+  <h2>What is real, and what is not</h2>
+  <p>The reasoning is real: the diagnosis and the plans come from working algorithms. The spacecraft is not. All telemetry is simulated with simplified physics, and the design is invented. The recovery animation illustrates the plan and is not simulated telemetry.</p>
+  <p>I wrote both the fault simulator and the fault model, so the system knows every fault that it will meet. Its score shows that the reasoning is sound, not that it would handle a surprise on a real spacecraft. It also knows the exact mission timeline, which the other methods do not use. Faults are tested at full strength only.</p>
+  <p><a href="https://github.com/nbui23/orbital-refuelling">Read the source on GitHub</a></p>
+  <a class="start" href="./">Open the simulator</a>
+</article>
+</body>
+</html>
